@@ -20,11 +20,16 @@
     transition: background 0.2s, transform 0.1s;
   }
 
-  .button:hover {
+  .button:hover:not(:disabled) {
     background: var(--color-primary-button-hover);
   }
 
-  .button:active {
+  .button:active:not(:disabled) {
     transform: translateY(1px) scale(0.98);
+  }
+
+  .button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 </style>

@@ -1,4 +1,5 @@
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
+import { getRandomIndex } from '../random'
 import type { PasswordOptions, PasswordStrength } from '../types'
 
 const CHARACTERS = {
@@ -29,20 +30,21 @@ export function usePasswordGenerator() {
     return chars
   })
 
+  const isEmpty = computed(() => !availableChars.value)
+
   function generatePassword() {
     const chars = availableChars.value
+    copied.value = false
     if (!chars) {
-      password.value = 'Select at least one character type'
+      password.value = ''
       return
     }
 
     let result = ''
     for (let i = 0; i < options.value.length; i++) {
-      const index = Math.floor(Math.random() * chars.length)
-      result += chars[index]
+      result += chars[getRandomIndex(chars.length)]
     }
     password.value = result
-    copied.value = false
   }
 
   const strength = computed<PasswordStrength>(() => {
@@ -58,7 +60,10 @@ export function usePasswordGenerator() {
     let label = ''
     let color = ''
 
-    if (length < 8) {
+    if (typesCount === 0) {
+      label = '—'
+      color = 'var(--color-text-muted)'
+    } else if (length < 8) {
       score = 0
       label = 'Weak'
       color = 'var(--color-weak)'
@@ -96,12 +101,14 @@ export function usePasswordGenerator() {
 
   watch(options, () => generatePassword(), { deep: true })
 
-  generatePassword()
+  // Client only: during SSG a password would be baked into the static HTML.
+  onMounted(generatePassword)
 
   return {
     options,
     password,
     copied,
+    isEmpty,
     strength,
     generatePassword,
     copyToClipboard,
