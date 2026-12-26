@@ -6,7 +6,7 @@ import Button from './components/Button.vue'
 import PasswordOptions from './components/PasswordOptions.vue'
 import PasswordStrength from './components/PasswordStrength.vue'
 
-const { options, password, copied, strength, generatePassword, copyToClipboard } =
+const { options, password, copied, isEmpty, strength, generatePassword, copyToClipboard } =
     usePasswordGenerator()
 </script>
 
@@ -18,7 +18,11 @@ const { options, password, copied, strength, generatePassword, copyToClipboard }
     </h1>
     <p class="subtitle">Never use an insecure password again.</p>
 
+    <div v-if="isEmpty" class="password-display password-display--empty" role="status">
+      Select at least one character type
+    </div>
     <div
+        v-else
         class="password-display"
         @click="copyToClipboard"
         role="button"
@@ -26,7 +30,8 @@ const { options, password, copied, strength, generatePassword, copyToClipboard }
         :aria-label="copied ? 'Copied!' : 'Click to copy password'"
         @keydown.enter="copyToClipboard"
     >
-      <span class="password-text">{{ password }}</span>
+      <!-- nbsp keeps the line height until the password is generated on mount -->
+      <span class="password-text">{{ password || '\u00A0' }}</span>
       <span class="copy-hint">{{ copied ? 'Copied!' : 'Click to copy' }}</span>
     </div>
 
@@ -36,7 +41,7 @@ const { options, password, copied, strength, generatePassword, copyToClipboard }
         @update:options="(value: PasswordOptionsType) => (options = value)"
     />
 
-    <Button class="btn" @click="generatePassword">Generate new password</Button>
+    <Button class="btn" :disabled="isEmpty" @click="generatePassword">Generate new password</Button>
   </div>
 </template>
 
@@ -80,7 +85,7 @@ const { options, password, copied, strength, generatePassword, copyToClipboard }
   text-align: center;
   transition: all 0.3s;
   margin-bottom: var(--space-16);
-  min-height: 60px;
+  min-height: 76px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -88,7 +93,13 @@ const { options, password, copied, strength, generatePassword, copyToClipboard }
   gap: var(--space-4);
 }
 
-.password-display:hover {
+.password-display--empty {
+  cursor: default;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.password-display:not(.password-display--empty):hover {
   border-color: var(--color-primary-button);
   background: var(--color-primary-button);
   color: var(--color-light);

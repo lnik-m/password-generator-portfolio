@@ -1,3 +1,5 @@
+import { getRandomIndex } from './random'
+
 const characters = [
   "A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R",
   "S","T","U","V","W","X","Y","Z","a","b","c","d","e","f","g","h","i","j",
@@ -12,8 +14,7 @@ let passwordLength = {
 };
 
 function getRandomCharacter() {
-  const index = Math.floor(Math.random() * characters.length);
-  return characters[index];
+  return characters[getRandomIndex(characters.length)];
 }
 
 export function generatePassword() {
